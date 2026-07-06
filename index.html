@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Collectors Salon - Rare & Historic Books</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fcfaf6;
+        }
+        h1, h2, h3, h4, .serif {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Custom scrollbar for antiquarian aesthetic */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f5f2eb; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <div class="bg-amber-950 text-amber-200/80 text-[11px] py-1.5 px-4 font-medium tracking-wider uppercase flex justify-between items-center border-b border-amber-900">
+        <div>🔒 Secure Cryptographic Vault Ledger Protocol Active</div>
+        <div class="flex items-center space-x-4">
+            <span>Customer Balance: <strong class="text-emerald-400" id="global-wallet-display">$0.00</strong></span>
+            <span>Ledger Year: 2026</span>
+        </div>
+    </div>
+
+    <header class="bg-white border-b border-slate-200 py-5 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+                <h1 id="app-title-main" class="text-3xl font-bold tracking-tight text-slate-900">The Collectors Salon</h1>
+                <p id="app-subtitle-main" class="text-slate-500 text-xs mt-0.5">Acquire and trace rare, historic, and museum-grade masterworks.</p>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-3 self-stretch sm:self-auto justify-between">
+                <div class="bg-amber-50/60 border border-amber-100 rounded-lg p-1.5 px-3 flex items-center space-x-2 text-xs">
+                    <span class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span class="text-slate-600 font-medium">Have an active order?</span>
+                    <select id="in-app-tracker-select" onchange="routeTrackerSelection(this.value)" class="bg-white border border-slate-200 rounded px-1.5 py-0.5 text-[11px] font-semibold text-slate-700 outline-none focus:border-amber-700">
+                        <option value="">-- Track In-App --</option>
+                        </select>
+                </div>
+
+                <div class="bg-slate-100 rounded-xl p-1 flex space-x-1 border border-slate-200/60 text-xs font-semibold">
+                    <button onclick="changeViewMode('client')" id="btn-view-client" class="bg-white text-slate-900 shadow-xs px-4 py-2 rounded-lg transition-all cursor-pointer">
+                        🏛️ Salon Catalog
+                    </button>
+                    <button onclick="changeViewMode('admin')" id="btn-view-admin" class="text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg transition-all cursor-pointer">
+                        💼 Librarian's Bureau
+                    </button>
+                </div>
+
+                <button onclick="togglePortfolioDrawer(true)" class="bg-slate-950 hover:bg-slate-900 text-white font-medium text-xs px-4 py-2 rounded-xl flex items-center space-x-2 shadow-xs cursor-pointer transition-all">
+                    <span>👜 Shopping Bag</span>
+                    <span id="bag-count-badge" class="bg-amber-500 text-slate-950 font-bold px-1.5 py-0.2 rounded-md text-[10px]">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <div id="view-client-wrapper" class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            
+            <aside class="space-y-6">
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs sticky top-28">
+                    <h3 class="text-slate-900 font-bold text-base flex items-center space-x-2 border-b border-slate-100 pb-3">
+                        <span>⏳ Bibliographical Filter</span>
+                    </h3>
+
+                    <div class="mt-4 space-y-5 text-xs">
+                        <div>
+                            <div class="relative">
+                                <input type="text" id="filter-search" oninput="applyCatalogFilters()" placeholder="Search titles, authors..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 pl-3 text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-amber-800 focus:bg-white text-xs">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Physical Condition</label>
+                            <div class="space-y-1" id="filter-condition-container">
+                                <button onclick="setConditionFilter('All')" class="filter-cond-btn w-full text-left px-3 py-1.5 rounded-lg font-medium transition-all flex justify-between items-center bg-amber-900 text-white"><span>All</span><span>✓</span></button>
+                                <button onclick="setConditionFilter('Mint')" class="filter-cond-btn w-full text-left px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 transition-all flex justify-between items-center"><span>Mint</span></button>
+                                <button onclick="setConditionFilter('Fine')" class="filter-cond-btn w-full text-left px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 transition-all flex justify-between items-center"><span>Fine</span></button>
+                                <button onclick="setConditionFilter('Very Good')" class="filter-cond-btn w-full text-left px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 transition-all flex justify-between items-center"><span>Very Good</span></button>
+                                <button onclick="setConditionFilter('Good')" class="filter-cond-btn w-full text-left px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 transition-all flex justify-between items-center"><span>Good</span></button>
+                                <button onclick="setConditionFilter('Fair')" class="filter-cond-btn w-full text-left px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 transition-all flex justify-between items-center"><span>Fair</span></button>
+                                <button onclick="setConditionFilter('Poor')" class="filter-cond-btn w-full text-left px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 transition-all flex justify-between items-center"><span>Poor</span></button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Publication Era</label>
+                            <div class="space-y-1" id="filter-era-container">
+                                <button onclick="setEraFilter('All')" class="filter-era-btn w-full text-left px-3 py-1.5 rounded-lg font-medium transition-all flex justify-between items-center bg-amber-900 text-white"><span>All</span><span>✓</span></button>
+                                <button onclick="setEraFilter('20th Century')" class="filter-era-btn w-full text-left px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 transition-all flex justify-between items-center"><span>20th Century</span></button>
+                                <button onclick="setEraFilter('19th Century')" class="filter-era-btn w-full text-left px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 transition-all flex justify-between items-center"><span>19th Century</span></button>
+                                <button onclick="setEraFilter('Pre-19th Century')" class="filter-era-btn w-full text-left px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 transition-all flex justify-between items-center"><span>Pre-19th Century</span></button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Maximum Price</label>
+                                <span class="font-bold text-slate-900" id="price-slider-value">$25,000</span>
+                            </div>
+                            <input type="range" id="filter-price-range" min="500" max="25000" step="500" value="25000" oninput="updatePriceSliderDisplay(this.value)" class="w-full accent-amber-900 h-1.5 bg-slate-200 rounded-lg cursor-pointer">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                <span>$500</span>
+                                <span>$25,000+</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200/60 rounded-xl p-3 text-[11px] text-slate-600 space-y-1.5">
+                            <div class="font-bold text-slate-900 flex items-center space-x-1">
+                                <span>🔄 Liquidity Escrow Calculation</span>
+                            </div>
+                            <p class="leading-relaxed">Borrow real asset items. Return them anytime via the Admin dashboard to recover <strong class="text-emerald-700">80% of original price</strong> as an immediate credit towards your next collection acquisition.</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="lg:col-span-3 space-y-4">
+                <div class="text-xs text-slate-400 font-medium" id="holdings-count-label">
+                    Displaying 5 catalogue holdings
+                </div>
+
+                <div id="salon-catalog-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    </div>
+            </div>
+        </div>
+
+        <div id="view-admin-wrapper" class="hidden space-y-8">
+            <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-slate-900">The Librarian's Bureau</h2>
+                    <p class="text-slate-500 text-xs mt-0.5">Manage high-value rare prints inventory, execute valuations, and update secure courier logs.</p>
+                </div>
+                <div class="bg-slate-100 rounded-lg p-1 flex border border-slate-200 text-xs font-semibold self-start sm:self-auto">
+                    <button onclick="setAdminSubTab('orders')" id="subtab-btn-orders" class="bg-white text-slate-900 shadow-xs px-3 py-1.5 rounded-md">Customer Order Logs</button>
+                    <button onclick="setAdminSubTab('inventory')" id="subtab-btn-inventory" class="text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-md">Inventory Register</button>
+                </div>
+            </div>
+
+            <div id="admin-subtab-orders" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-4">
+                    <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider">Archived Customer Invoices</h3>
+                    <div id="admin-invoice-stack" class="space-y-3">
+                        </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs sticky top-28 space-y-5">
+                        <div>
+                            <span class="text-[9px] bg-amber-100 text-amber-900 font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">Active Router</span>
+                            <h3 class="text-xl font-bold text-slate-900 serif mt-1">Shipment Ledger Router</h3>
+                            <p class="text-slate-400 text-xs">Control courier tracking pipeline for active order index.</p>
+                        </div>
+
+                        <div id="router-focus-empty" class="text-center p-6 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs text-slate-400 italic">
+                            Select a customer record transaction to access dispatch router parameters.
+                        </div>
+
+                        <form id="router-control-form" onsubmit="commitTrackingMilestone(event)" class="hidden space-y-4 text-xs">
+                            <input type="hidden" id="router-target-order-id">
+                            
+                            <div class="bg-slate-50 border border-slate-200/60 rounded-xl p-3 space-y-2">
+                                <div class="font-bold text-slate-900 tracking-tight text-[11px]">Acquired Particulars:</div>
+                                <div id="router-particulars-list" class="space-y-1 text-slate-600">
+                                    </div>
+                                <div class="flex justify-between border-t border-slate-200/60 pt-1.5 font-bold text-slate-900">
+                                    <span>Total Value Cleared</span>
+                                    <span id="router-particulars-total">$0</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block font-bold text-slate-500 uppercase tracking-wider text-[10px] mb-1">Dispatch Router Controls</label>
+                                <select id="router-status-select" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-amber-800 font-medium">
+                                    <option value="Processing">Processing (Vault Preparing)</option>
+                                    <option value="Shipped">Shipped (In-Transit Couriers)</option>
+                                    <option value="Delivered">Delivered (Safe Storage Finalized)</option>
+                                    <option value="Returned & Settled">Returned & Settled (80% Refund Distributed)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block font-bold text-slate-500 uppercase tracking-wider text-[10px] mb-1">Current Location Indicator</label>
+                                <input type="text" id="router-location-input" placeholder="e.g., London Logistics Hub, Vault 8" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-amber-800">
+                            </div>
+
+                            <div>
+                                <label class="block font-bold text-slate-500 uppercase tracking-wider text-[10px] mb-1">Detailed Activity Note *</label>
+                                <textarea id="router-note-input" rows="3" required placeholder="e.g., Dispatched under custom nitrogen wax casing via Loomis Armoured Car..." class="w-full bg-white border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-amber-800"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full bg-slate-600 hover:bg-slate-700 text-white font-bold py-2.5 rounded-xl transition-all shadow-xs cursor-pointer flex items-center justify-center space-x-1">
+                                <span>✨ Commit Tracking Milestone</span>
+                            </button>
+                        </form>
+
+                        <div id="router-milestones-block" class="hidden border-t border-slate-100 pt-4 space-y-3">
+                            <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Live Log Milestones</h4>
+                            <div id="router-milestones-timeline" class="space-y-3 text-xs max-h-[180px] overflow-y-auto pr-1">
+                                </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-subtab-inventory" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs h-fit space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900 serif border-b border-slate-100 pb-2">Vault Registration</h3>
+                    <form id="vault-entry-form" onsubmit="addNewVaultTitle(event)" class="space-y-3.5 text-xs">
+                        <div>
+                            <label class="block font-medium text-slate-600 mb-1">Book Title</label>
+                            <input type="text" id="v-title" required class="w-full border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-amber-800 outline-none">
+                        </div>
+                        <div>
+                            <label class="block font-medium text-slate-600 mb-1">Author</label>
+                            <input type="text" id="v-author" required class="w-full border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-amber-800 outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-medium text-slate-600 mb-1">Condition</label>
+                                <select id="v-condition" class="w-full border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-amber-800 outline-none">
+                                    <option>Mint</option>
+                                    <option>Fine</option>
+                                    <option>Very Good</option>
+                                    <option>Good</option>
+                                    <option>Fair</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-medium text-slate-600 mb-1">Rarity Score</label>
+                                <input type="text" id="v-rarity" placeholder="e.g., 9.5/10" required class="w-full border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-amber-800 outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-medium text-slate-600 mb-1">Era Class</label>
+                                <select id="v-era" class="w-full border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-amber-800 outline-none">
+                                    <option>20th Century</option>
+                                    <option>19th Century</option>
+                                    <option>Pre-19th Century</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-medium text-slate-600 mb-1">Release Year</label>
+                                <input type="number" id="v-year" placeholder="1925" required class="w-full border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-amber-800 outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-medium text-slate-600 mb-1">Bibliographical Description</label>
+                            <input type="text" id="v-desc" placeholder="Signed limited edition..." required class="w-full border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-amber-800 outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-medium text-slate-600 mb-1">Asset Value ($)</label>
+                                <input type="number" id="v-price" min="100" required class="w-full border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-amber-800 outline-none">
+                            </div>
+                            <div>
+                                <label class="block font-medium text-slate-600 mb-1">Image Theme</label>
+                                <select id="v-img" class="w-full border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-amber-800 outline-none">
+                                    <option value="gatsby">Vintage Blue</option>
+                                    <option value="hobbit">Dark Poetry Cover</option>
+                                    <option value="fahrenheit">Stacked Manuscripts</option>
+                                    <option value="species">Ancient Spine</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-amber-950 hover:bg-amber-900 text-white font-semibold py-2.5 rounded-xl transition-all cursor-pointer shadow-xs">
+                            Secure Item In Vault Registry
+                        </button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+                    <div class="p-4 bg-slate-50 border-b border-slate-200 font-bold text-slate-800 text-sm">
+                        Master Stock Records Database
+                    </div>
+                    <div class="overflow-x-auto text-xs">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-bold">
+                                    <th class="p-3">Holding Particulars</th>
+                                    <th class="p-3">Attributes</th>
+                                    <th class="p-3">Price Valuation</th>
+                                    <th class="p-3 text-center">Operation</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-inventory-rows" class="divide-y divide-slate-100 text-slate-700">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="portfolio-drawer-overlay" class="hidden fixed inset-0 bg-black/40 backdrop-blur-xs z-50 transition-opacity flex justify-end">
+        <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col justify-between transform transition-transform border-l border-slate-200">
+            
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="text-lg font-bold serif text-slate-900 flex items-center space-x-2">
+                    <span>📋 Your Acquired Portfolios</span>
+                </h3>
+                <button onclick="togglePortfolioDrawer(false)" class="text-slate-400 hover:text-slate-600 text-xl font-bold cursor-pointer">&times;</button>
+            </div>
+
+            <div class="bg-slate-50 border-b border-slate-200 py-2 px-4 flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-tight">
+                <span class="text-amber-950 font-extrabold">1. Items</span>
+                <span>/</span>
+                <span>2. Delivery</span>
+                <span>/</span>
+                <span>3. Secure Bank Clearing</span>
+                <span>/</span>
+                <span>4. Confirmed</span>
+            </div>
+
+            <div class="flex-grow overflow-y-auto p-5 space-y-4" id="drawer-items-container">
+                </div>
+
+            <div class="p-5 border-t border-slate-100 bg-slate-50/50 space-y-4 text-xs">
+                <div class="space-y-1.5 border-b border-slate-200/60 pb-3">
+                    <div class="flex justify-between text-slate-500">
+                        <span>Subtotal Acquisitions</span>
+                        <span class="font-medium text-slate-900" id="drawer-subtotal">$0</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500">
+                        <span>Vaulting, Shipping & Escrow Insurance</span>
+                        <span class="text-emerald-700 font-medium">Included ($0.00)</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500">
+                        <span>Liquidity Credit Offset Applied</span>
+                        <span class="text-emerald-600 font-bold" id="drawer-credit-offset">-$0.00</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-baseline">
+                    <span class="text-base font-bold text-slate-900 serif">Total Invoice</span>
+                    <span class="text-2xl font-extrabold tracking-tight text-slate-900" id="drawer-invoice-total">$0</span>
+                </div>
+
+                <button onclick="processFinalInvoiceAcquisition()" class="w-full bg-slate-950 hover:bg-slate-900 text-white font-bold py-3.5 rounded-xl transition-all shadow-md flex items-center justify-center space-x-1 text-sm cursor-pointer">
+                    <span>Complete Shipping Registry &gt;</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- HIGH RESOLUTION GRAPHICS DICTIONARY (Matching book choices closely) ---
+        const IMAGE_REPOSITORY = {
+            gatsby: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=600&h=500&q=80', // Elegant minimal blue cover
+            hobbit: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=600&h=500&q=80', // Clean black cover look like poetry
+            fahrenheit: 'https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=600&h=500&q=80', // Stacked historical variants
+            species: 'https://images.unsplash.com/photo-1474932430478-367dbb6832c1?auto=format&fit=crop&w=600&h=500&q=80' // Antique spine and leather
+        };
+
+        // --- CORE APPLICATION DATABASES STATE OBJECT ---
+        let appState = {
+            walletBalance: 0, 
+            activeView: 'client', // client | admin
+            adminSubTab: 'orders', // orders | inventory
+            filterCondition: 'All',
+            filterEra: 'All',
+            filterSearchQuery: '',
+            filterMaxPrice: 25000,
+            
+            // Core Items Registry populated like the screenshots
+            catalog: [
+                { id: "c-1", title: "The Great Gatsby", author: "F. Scott Fitzgerald", year: 1925, description: "A masterpiece of the Jazz Age, this copy features the legendary original illustrated dust wrapper design motif.", price: 14500, condition: "Fine", rarity: "9/10", era: "20th Century", imgTag: "gatsby", isUniqueCopy: true },
+                { id: "c-2", title: "The milk and honey", author: "rupi kaur", year: 2014, description: "The spectacular contemporary poetry compilation that introduced modern lyricism to a global avant-garde audience.", price: 18200, condition: "Very Good", rarity: "10/10", era: "20th Century", imgTag: "hobbit", isUniqueCopy: true },
+                { id: "c-3", title: "Fahrenheit 451", author: "Ray Bradbury", year: 1953, description: "One of the ultimate holy grails of science fiction. Bound in Johns-Manville Quinterra, an asbestos composite substrate.", price: 22000, condition: "Mint", rarity: "10/10", era: "20th Century", imgTag: "fahrenheit", isUniqueCopy: true },
+                { id: "c-4", title: "The Canterbury Tales", author: "Geoffrey Chaucer", year: 1896, description: "A stunning Kelmscott Press edition. Elaborate woodcut illustrations and medieval typography architecture.", price: 14000, condition: "Fine", rarity: "9.6/10", era: "Pre-19th Century", imgTag: "species", isUniqueCopy: true },
+                { id: "c-5", title: "On the Origin of Species", author: "Charles Darwin", year: 1859, description: "Signed First Edition. Charles Darwin's foundational text outlining the evolutionary mechanics of natural selection.", price: 12000, condition: "Mint", rarity: "8.5/10", era: "19th Century", imgTag: "species", isUniqueCopy: true }
+            ],
+            
+            shoppingBag: [], // Active holding elements
+            orders: [
+                // Preset baseline invoices matching picture 2 style
+                { id: "RF-1024", customer: "Arthur Pendragon", totalAmount: 4800, date: "7/1/2026", status: "Shipped", location: "London Heathrow Logistics Hub", particulars: [{ title: "The Catcher in the Rye", qty: 1, price: 4800 }], trackingLogs: [{ time: "2:45:00 PM", status: "Shipped", location: "London Heathrow Logistics Hub", note: "Dispatched via Loomis Secure Couriers. Tracking active with signature requirement." }] },
+                { id: "RF-1025", customer: "Eleanor Vance", totalAmount: 7500, date: "7/2/2026", status: "Processing", location: "Main Secure Vault 3", particulars: [{ title: "The Picture of Dorian Gray", qty: 1, price: 7500 }], trackingLogs: [{ time: "11:15:22 AM", status: "Processing", location: "Main Secure Vault 3", note: "Vault asset acquisition verification cleared. Custom climate enclosure packaging initialization underway." }] }
+            ]
+        };
+
+        // --- LIFECYCLE INITIALIZER ---
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('salon_vault_state')) {
+                try {
+                    const saved = JSON.parse(localStorage.getItem('salon_vault_state'));
+                    // Merge elements cleanly
+                    appState.walletBalance = saved.walletBalance || 0;
+                    appState.catalog = saved.catalog || appState.catalog;
+                    appState.orders = saved.orders || appState.orders;
+                    appState.shoppingBag = saved.shoppingBag || [];
+                } catch (e) { console.error("Database structural reload failed, using static seeds."); }
+            }
+            synchronizeSystemDisplay();
+        });
+
+        function persistDatabaseState() {
+            localStorage.setItem('salon_vault_state', JSON.stringify({
+                walletBalance: appState.walletBalance,
+                catalog: appState.catalog,
+                orders: appState.orders
+            }));
+        }
+
+        // --- SYSTEM DISPLAY & ROUTING UTILITIES ---
+        function synchronizeSystemDisplay() {
+            // Global Balance Components
+            const formattedBal = `$${appState.walletBalance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('global-wallet-display').innerText = formattedBal;
+            document.getElementById('drawer-credit-offset').innerText = formattedBal;
+
+            // In-app tracker selector options sync
+            const selectTracker = document.getElementById('in-app-tracker-select');
+            selectTracker.innerHTML = '<option value="">-- Track In-App --</option>';
+            appState.orders.forEach(o => {
+                selectTracker.innerHTML += `<option value="${o.id}">${o.id} (${o.customer})</option>`;
+            });
+
+            // Update shopping bag badges
+            document.getElementById('bag-count-badge').innerText = appState.shoppingBag.length;
+
+            renderCatalogGrid();
+            renderAdminOrderLogsView();
+            renderAdminInventoryTable();
+            calculateDrawerTotals();
+        }
+
+        function changeViewMode(mode) {
+            appState.activeView = mode;
+            document.getElementById('view-client-wrapper').classList.add('hidden');
+            document.getElementById('view-admin-wrapper').classList.add('hidden');
+            
+            document.getElementById('btn-view-client').className = "text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg transition-all cursor-pointer";
+            document.getElementById('btn-view-admin').className = "text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg transition-all cursor-pointer";
+
+            if (mode === 'client') {
+                document.getElementById('view-client-wrapper').classList.remove('hidden');
+                document.getElementById('btn-view-client').className = "bg-white text-slate-900 shadow-xs px-4 py-2 rounded-lg transition-all cursor-pointer";
+            } else {
+                document.getElementById('view-admin-wrapper').classList.remove('hidden');
+                document.getElementById('btn-view-admin').className = "bg-white text-slate-900 shadow-xs px-4 py-2 rounded-lg transition-all cursor-pointer";
+            }
+        }
+
+        function setAdminSubTab(sub) {
+            appState.adminSubTab = sub;
+            document.getElementById('admin-subtab-orders').classList.add('hidden');
+            document.getElementById('admin-subtab-inventory').classList.add('hidden');
+            document.getElementById('subtab-btn-orders').className = "text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-md";
+            document.getElementById('subtab-btn-inventory').className = "text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-md";
+
+            if (sub === 'orders') {
+                document.getElementById('admin-subtab-orders').classList.remove('hidden');
+                document.getElementById('subtab-btn-orders').className = "bg-white text-slate-900 shadow-xs px-3 py-1.5 rounded-md";
+            } else {
+                document.getElementById('admin-subtab-inventory').classList.remove('hidden');
+                document.getElementById('subtab-btn-inventory').className = "bg-white text-slate-900 shadow-xs px-3 py-1.5 rounded-md";
+            }
+        }
+
+        function routeTrackerSelection(orderId) {
+            if (!orderId) return;
+            changeViewMode('admin');
+            setAdminSubTab('orders');
+            launchShipmentRouterInterface(orderId);
+            document.getElementById('in-app-tracker-select').value = ""; // Reset widget
+        }
+
+        // --- FILTER PARAMETER SETTERS ---
+        function setConditionFilter(cond) {
+            appState.filterCondition = cond;
+            const buttons = document.querySelectorAll('.filter-cond-btn');
+            buttons.forEach(btn => {
+                const text = btn.querySelector('span').innerText;
+                if(text === cond) {
+                    btn.className = "filter-cond-btn w-full text-left px-3 py-1.5 rounded-lg font-medium transition-all flex justify-between items-center bg-amber-900 text-white";
+                    if(!btn.innerHTML.includes('✓')) btn.innerHTML += '<span>✓</span>';
+                } else {
+                    btn.className = "filter-cond-btn w-full text-left px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 transition-all flex justify-between items-center";
+                    const check = btn.querySelectorAll('span')[1]; if(check && check.innerText === '✓') check.remove();
+                }
+            });
+            applyCatalogFilters();
+        }
+
+        function setEraFilter(era) {
+            appState.filterEra = era;
+            const buttons = document.querySelectorAll('.filter-era-btn');
+            buttons.forEach(btn => {
+                const text = btn.querySelector('span').innerText;
+                if(text === era) {
+                    btn.className = "filter-era-btn w-full text-left px-3 py-1.5 rounded-lg font-medium transition-all flex justify-between items-center bg-amber-900 text-white";
+                    if(!btn.innerHTML.includes('✓')) btn.innerHTML += '<span>✓</span>';
+                } else {
+                    btn.className = "filter-era-btn w-full text-left px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:bg-slate-50 transition-all flex justify-between items-center";
+                    const check = btn.querySelectorAll('span')[1]; if(check && check.innerText === '✓') check.remove();
+                }
+            });
+            applyCatalogFilters();
+        }
+
+        function updatePriceSliderDisplay(val) {
+            appState.filterMaxPrice = parseInt(val);
+            document.getElementById('price-slider-value').innerText = `$${parseInt(val).toLocaleString()}`;
+            applyCatalogFilters();
+        }
+
+        // --- CATALOG FILTER IMPLEMENTATION ENGINE ---
+        function applyCatalogFilters() {
+            const query = document.getElementById('filter-search').value.toLowerCase().trim();
+            appState.filterSearchQuery = query;
+            renderCatalogGrid();
+        }
+
+        // --- CUSTOMER CATALOG GENERATOR (Screenshot 1 Representation) ---
+        function renderCatalogGrid() {
+            const grid = document.getElementById('salon-catalog-grid');
+            grid.innerHTML = '';
+
+            const filtered = appState.catalog.filter(book => {
+                const matchSearch = book.title.toLowerCase().includes(appState.filterSearchQuery) || book.author.toLowerCase().includes(appState.filterSearchQuery);
+                const matchCondition = appState.filterCondition === 'All' || book.condition === appState.filterCondition;
+                const matchEra = appState.filterEra === 'All' || book.era === appState.filterEra;
+                const matchPrice = book.price <= appState.filterMaxPrice;
+                return matchSearch && matchCondition && matchEra && matchPrice;
+            });
+
+            document.getElementById('holdings-count-label').innerText = `Displaying ${filtered.length} catalogue holdings`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-16 bg-white border border-slate-200/60 rounded-2xl p-8 text-slate-400 text-xs italic">
+                        No rare editions match your parameters inside this current archival segment.
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(book => {
+                const coverImage = IMAGE_REPOSITORY[book.imgTag] || IMAGE_REPOSITORY['gatsby'];
+                const card = document.createElement('div');
+                card.className = "bg-white border border-slate-200 rounded-2xl overflow-hidden p-4 flex flex-col justify-between shadow-xs hover:shadow-md transition-all";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-center text-[10px] font-bold mb-3">
+                            <span class="bg-slate-900 text-amber-400 px-2 py-0.5 rounded-md tracking-tight">✨ Rarity ${book.rarity}</span>
+                            ${book.isUniqueCopy ? '<span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded-md uppercase text-[9px] tracking-wider">Unique Copy</span>' : ''}
+                        </div>
+                        
+                        <div class="w-full h-44 bg-slate-100 rounded-xl overflow-hidden mb-4 relative border border-slate-100">
+                            <img src="${coverImage}" alt="${book.title}" class="w-full h-full object-cover">
+                            <span class="absolute bottom-2 left-2 bg-white/90 backdrop-blur-xs text-slate-800 text-[10px] font-semibold px-2 py-0.5 rounded border border-slate-200/40 shadow-xs">
+                                ${book.condition}
+                            </span>
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="text-[11px] text-slate-400 font-medium">First Edition, First Printing &middot; <span class="italic font-bold text-slate-600">${book.year}</span></div>
+                            <h4 class="text-xl font-bold text-slate-900 serif leading-snug">${book.title}</h4>
+                            <p class="text-xs text-slate-500">by <span class="font-medium text-slate-700">${book.author}</span></p>
+                            <p class="text-[11px] text-slate-400 line-clamp-3 pt-1.5 leading-relaxed">${book.description}</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-lg font-extrabold text-slate-900 tracking-tight">$${book.price.toLocaleString()}</span>
+                        <button onclick="addItemToShoppingBag('${book.id}')" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2 rounded-xl flex items-center space-x-1 transition-all cursor-pointer shadow-xs active:scale-98">
+                            <span>💼 Acquire</span>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- SHOPPING BAG PORTFOLIO MECHANICS (Screenshot 3 Representation) ---
+        function togglePortfolioDrawer(open) {
+            const drawer = document.getElementById('portfolio-drawer-overlay');
+            if (open) {
+                drawer.classList.remove('hidden');
+            } else {
+                drawer.classList.add('hidden');
+            }
+        }
+
+        function addItemToShoppingBag(bookId) {
+            const target = appState.catalog.find(b => b.id === bookId);
+            if (!target) return;
+            
+            // Limit duplicates since rare assets are singular unique acquisitions
+            if (appState.shoppingBag.some(item => item.id === bookId)) {
+                togglePortfolioDrawer(true);
+                return;
+            }
+
+            appState.shoppingBag.push({...target, qty: 1});
+            synchronizeSystemDisplay();
+            togglePortfolioDrawer(true);
+        }
+
+        function removeBagItem(id) {
+            appState.shoppingBag = appState.shoppingBag.filter(i => i.id !== id);
+            synchronizeSystemDisplay();
+        }
+
+        function calculateDrawerTotals() {
+            const listContainer = document.getElementById('drawer-items-container');
+            listContainer.innerHTML = '';
+
+            let subtotal = 0;
+            appState.shoppingBag.forEach(item => {
+                subtotal += (item.price * item.qty);
+                const itemImg = IMAGE_REPOSITORY[item.imgTag] || IMAGE_REPOSITORY['gatsby'];
+                
+                const row = document.createElement('div');
+                row.className = "flex space-x-4 bg-slate-50 border border-slate-200/60 p-3 rounded-xl relative group";
+                row.innerHTML = `
+                    <div class="w-16 h-16 rounded-lg overflow-hidden bg-slate-200 border border-slate-200 flex-shrink-0">
+                        <img src="${itemImg}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-grow text-xs space-y-0.5">
+                        <h4 class="font-bold text-slate-900 serif text-sm">${item.title}</h4>
+                        <div class="text-[10px] text-slate-400">by ${item.author}</div>
+                        <div class="font-bold text-slate-900 pt-1">$${item.price.toLocaleString()}</div>
+                        
+                        <div class="flex items-center space-x-2 mt-2">
+                            <span class="text-[10px] bg-slate-200 px-2 py-0.5 rounded text-slate-600 font-mono">Qty: ${item.qty}</span>
+                        </div>
+                    </div>
+                    <button onclick="removeBagItem('${item.id}')" class="absolute right-3 top-3 text-slate-300 hover:text-red-600 font-bold text-sm transition-colors cursor-pointer">
+                        🗑️
+                    </button>
+                `;
+                listContainer.appendChild(row);
+            });
+
+            if (appState.shoppingBag.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-24 text-slate-400 text-xs italic space-y-2">
+                        <div>Your portfolio shopping bag is vacant.</div>
+                        <button onclick="togglePortfolioDrawer(false)" class="text-amber-800 font-bold underline not-italic text-[11px] block mx-auto">Browse Rare Catalog</button>
+                    </div>
+                `;
+            }
+
+            // Offset Formula logic
+            let netInvoice = subtotal - appState.walletBalance;
+            if (netInvoice < 0) netInvoice = 0;
+
+            document.getElementById('drawer-subtotal').innerText = `$${subtotal.toLocaleString()}`;
+            document.getElementById('drawer-invoice-total').innerText = `$${netInvoice.toLocaleString()}`;
+        }
+
+        // --- AUTHORIZE ACQUISITION CHECKOUT SETTILEMENT ---
+        function processFinalInvoiceAcquisition() {
+            if (appState.shoppingBag.length === 0) return;
+
+            let subtotal = 0;
+            const itemsBought = appState.shoppingBag.map(i => {
+                subtotal += (i.price * i.qty);
+                return { title: i.title, qty: i.qty, price: i.price };
+            });
+
+            // Update user balance running state
+            let remainderWallet = appState.walletBalance - subtotal;
+            if (remainderWallet < 0) remainderWallet = 0;
+            appState.walletBalance = remainderWallet;
+
+            // Generate a random invoice reference mimicking visual indicators
+            const orderId = `RF-${Math.floor(1000 + Math.random() * 9000)}`;
+            const today = new Date();
+            const dateStr = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+            const timeStr = today.toLocaleTimeString();
+
+            const newOrder = {
+                id: orderId,
+                customer: "Jane Doe (Default Collector)",
+                totalAmount: subtotal,
+                date: dateStr,
+                status: "Processing",
+                location: "Main Vault Gate 1 Depot",
+                particulars: itemsBought,
+                trackingLogs: [
+                    { time: timeStr, status: "Processing", location: "Main Vault Gate 1 Depot", note: "Order checked out. Crypto bank asset authorization escrow verification complete." }
+                ]
+            };
+
+            appState.orders.push(newOrder);
+            
+            // Remove items from store if unique
+            const boughtIds = appState.shoppingBag.map(i => i.id);
+            appState.catalog = appState.catalog.filter(b => !boughtIds.includes(b.id));
+
+            // Purge active shopping layout state variables
+            appState.shoppingBag = [];
+            persistDatabaseState();
+            synchronizeSystemDisplay();
+            togglePortfolioDrawer(false);
+
+            // Forward directly into Tracking View to observe milestones
+            changeViewMode('admin');
+            setAdminSubTab('orders');
+            launchShipmentRouterInterface(orderId);
+        }
+
+        // --- ADMINISTRATOR VIEW LOGIC (Screenshot 2 Representation) ---
+        function renderAdminOrderLogsView() {
+            const container = document.getElementById('admin-invoice-stack');
+            container.innerHTML = '';
+
+            appState.orders.forEach(order => {
+                // Style configurations based on current tracking statuses
+                let statusBadgeColor = "bg-amber-100 text-amber-800 border-amber-200";
+                let containerBorder = "border-slate-200/80 bg-white";
+                
+                if (order.status === 'Shipped') {
+                    statusBadgeColor = "bg-blue-100 text-blue-800 border-blue-200";
+                    containerBorder = "border-amber-400 bg-amber-50/20";
+                } else if (order.status === 'Delivered') {
+                    statusBadgeColor = "bg-emerald-100 text-emerald-800 border-emerald-200";
+                } else if (order.status === 'Returned & Settled') {
+                    statusBadgeColor = "bg-slate-100 text-slate-500 border-slate-200";
+                }
+
+                const card = document.createElement('div');
+                card.onclick = () => launchShipmentRouterInterface(order.id);
+                card.className = `border rounded-xl p-4 transition-all hover:shadow-xs cursor-pointer flex justify-between items-start gap-4 ${containerBorder}`;
+                card.innerHTML = `
+                    <div class="text-xs space-y-1.5 flex-grow">
+                        <div class="flex items-center space-x-2">
+                            <span class="font-bold text-slate-900 text-sm">${order.customer}</span>
+                            <span class="bg-slate-100 text-slate-500 font-mono text-[10px] px-1.5 py-0.2 rounded border border-slate-200">${order.id}</span>
+                        </div>
+                        <div class="font-medium text-slate-600">${order.particulars.length} titles acquired &mdash; <strong class="text-slate-900">$${order.totalAmount.toLocaleString()}</strong></div>
+                        <div class="text-[10px] text-slate-400">Ledger time: ${order.date}</div>
+                    </div>
+                    <div class="text-right text-[10px] space-y-1">
+                        <span class="px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wide border ${statusBadgeColor}">
+                            ${order.status}
+                        </span>
+                        <div class="text-slate-400 font-mono tracking-tight text-[9px] block">Gateway Trans: Paid</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Launch Shipment Router Interface Dashboard
+        function launchShipmentRouterInterface(orderId) {
+            const order = appState.orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            document.getElementById('router-focus-empty').classList.add('hidden');
+            
+            const form = document.getElementById('router-control-form');
+            form.classList.remove('hidden');
+            document.getElementById('router-milestones-block').classList.remove('hidden');
+
+            // Set Form targets IDs
+            document.getElementById('router-target-order-id').value = order.id;
+            document.getElementById('router-status-select').value = order.status;
+            document.getElementById('router-location-input').value = order.location;
+            document.getElementById('router-note-input').value = '';
+
+            // Populate particulars stack table layout on tracking card
+            const list = document.getElementById('router-particulars-list');
+            list.innerHTML = '';
+            order.particulars.forEach(p => {
+                list.innerHTML += `
+                    <div class="flex justify-between items-center text-[11px]">
+                        <span>${p.title} x ${p.qty}</span>
+                        <span class="font-semibold text-slate-900">$${p.price.toLocaleString()}</span>
+                    </div>
+                `;
+            });
+            document.getElementById('router-particulars-total').innerText = `$${order.totalAmount.toLocaleString()}`;
+
+            // Handle return mechanics condition visualization elements
+            if(order.status === 'Returned & Settled') {
+                form.querySelector('button[type="submit"]').disabled = true;
+                form.querySelector('button[type="submit"]').className = "w-full bg-slate-200 text-slate-400 font-bold py-2.5 rounded-xl cursor-not-allowed text-center block";
+                form.querySelector('button[type="submit"]').innerText = "Transaction Returned & Terminated";
+            } else {
+                form.querySelector('button[type="submit"]').disabled = false;
+                form.querySelector('button[type="submit"]').className = "w-full bg-slate-600 hover:bg-slate-700 text-white font-bold py-2.5 rounded-xl transition-all shadow-xs cursor-pointer flex items-center justify-center space-x-1";
+                form.querySelector('button[type="submit"]').innerText = "✨ Commit Tracking Milestone";
+            }
+
+            // Render current timelines logs array
+            renderTimelineStream(order);
+        }
+
+        function renderTimelineStream(order) {
+            const stream = document.getElementById('router-milestones-timeline');
+            stream.innerHTML = '';
+
+            // Copy logs array and display reverse chronologically
+            [...order.trackingLogs].reverse().forEach(log => {
+                const node = document.createElement('div');
+                node.className = "p-2 rounded bg-slate-50 border border-slate-200/60 relative space-y-1";
+                node.innerHTML = `
+                    <div class="flex justify-between text-[9px] font-bold text-slate-400">
+                        <span class="text-slate-800 font-semibold uppercase tracking-wider">&bull; ${log.status}</span>
+                        <span>${log.time}</span>
+                    </div>
+                    <div class="text-[10px] text-slate-500 font-medium">${log.location}</div>
+                    <p class="text-slate-700 text-[11px] leading-snug">${log.note}</p>
+                `;
+                stream.appendChild(node);
+            });
+        }
+
+        // Commit tracking status change entry workflow
+        function commitTrackingMilestone(e) {
+            e.preventDefault();
+            const id = document.getElementById('router-target-order-id').value;
+            const order = appState.orders.find(o => o.id === id);
+            if (!order) return;
+
+            const nextStatus = document.getElementById('router-status-select').value;
+            const nextLocation = document.getElementById('router-location-input').value || "In-Transit Transit Route";
+            const nextNote = document.getElementById('router-note-input').value;
+
+            const timestamp = new Date().toLocaleTimeString();
+
+            // Core status modification entry injection
+            order.status = nextStatus;
+            order.location = nextLocation;
+            order.trackingLogs.push({
+                time: timestamp,
+                status: nextStatus,
+                location: nextLocation,
+                note: nextNote
+            });
+
+            // --- USER BALANCE RECOVERY BUSINESS IMPLEMENTATION FORMULA (20% DEPRECIATION / 80% REFUND) ---
+            if (nextStatus === 'Returned & Settled') {
+                const refundValue = order.totalAmount * 0.80;
+                appState.walletBalance += refundValue;
+                
+                // Add notation update reference visibility log line automatically
+                order.trackingLogs.push({
+                    time: timestamp,
+                    status: "Refund Settled",
+                    location: "Internal Crypto Escrow Gateway",
+                    note: `Liquidity offset action executed. 20% depreciation retained. Retained: $${(order.totalAmount*0.2).toLocaleString()}. Restored: $${refundValue.toLocaleString()} directly into running client digital wallet balance allocation.`
+                });
+            }
+
+            persistDatabaseState();
+            synchronizeSystemDisplay();
+            launchShipmentRouterInterface(order.id);
+        }
+
+        // --- VAULT INVENTORY REGISTER MANAGEMENT DATA TABLES SECTION ---
+        function renderAdminInventoryTable() {
+            const tableBody = document.getElementById('admin-inventory-rows');
+            tableBody.innerHTML = '';
+
+            appState.catalog.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/80 transition-colors border-b border-slate-100";
+                tr.innerHTML = `
+                    <td class="p-3">
+                        <div class="font-bold text-slate-900 text-sm">${item.title}</div>
+                        <div class="text-[10px] text-slate-400">By ${item.author} &bull; ${item.year}</div>
+                    </td>
+                    <td class="p-3">
+                        <span class="bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-semibold px-2 py-0.5 rounded-md block w-fit">${item.condition}</span>
+                        <span class="text-[10px] text-slate-400 block mt-1">Rarity: ${item.rarity}</span>
+                    </td>
+                    <td class="p-3 font-bold text-slate-900 text-sm">$${item.price.toLocaleString()}</td>
+                    <td class="p-3 text-center">
+                        <button onclick="purgeInventoryReference('${item.id}')" class="text-red-500 hover:text-red-700 transition-colors font-medium cursor-pointer">De-register</button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            if(appState.catalog.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400 italic">No assets registered inside store database tables.</td></tr>`;
+            }
+        }
+
+        function addNewVaultTitle(e) {
+            e.preventDefault();
+            const title = document.getElementById('v-title').value;
+            const author = document.getElementById('v-author').value;
+            const condition = document.getElementById('v-condition').value;
+            const rarity = document.getElementById('v-rarity').value || "9/10";
+            const era = document.getElementById('v-era').value;
+            const year = parseInt(document.getElementById('v-year').value);
+            const description = document.getElementById('v-desc').value;
+            const price = parseFloat(document.getElementById('v-price').value);
+            const imgTag = document.getElementById('v-img').value;
+
+            const generatedRecord = {
+                id: `c-${Date.now()}`,
+                title, author, year, description, price, condition, rarity, era, imgTag,
+                isUniqueCopy: true
+            };
+
+            appState.catalog.push(generatedRecord);
+            persistDatabaseState();
+            synchronizeSystemDisplay();
+            document.getElementById('vault-entry-form').reset();
+            setAdminSubTab('inventory'); // Keep focus inside view structure
+        }
+
+        function purgeInventoryReference(id) {
+            appState.catalog = appState.catalog.filter(b => b.id !== id);
+            persistDatabaseState();
+            synchronizeSystemDisplay();
+        }
+    </script>
+</body>
+</html>
